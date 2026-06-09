@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cambridge Examination Centre — Registration Portal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cambridge-blue: #003d7c;
+      --cambridge-light: #0056b3;
+      --accent: #e8f0fe;
+      --gold: #c8a84b;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1a2332;
+      --muted: #6b7a8d;
+      --border: #dde3ec;
+      --success: #198754;
+      --error: #dc3545;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, var(--cambridge-blue) 0%, #005a9e 100%);
+      color: #fff;
+      padding: 0;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+    .logo-circle {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      border: 2px solid rgba(255,255,255,0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; font-weight: 800; color: #fff;
+      margin-bottom: 8px;
+    }
+    header h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: 0.01em; }
+    header p { font-size: 0.85rem; opacity: 0.75; margin-top: 2px; }
+
+    nav {
+      background: rgba(0,0,0,0.18);
+      display: flex; justify-content: center; gap: 0;
+    }
+    nav a {
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      padding: 10px 22px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    nav a:last-child { border-right: none; }
+    nav a:hover, nav a.active { background: rgba(255,255,255,0.15); color: #fff; }
+
+    /* ── BANNER ── */
+    .banner {
+      max-width: 860px; margin: 22px auto 0; padding: 0 16px;
+    }
+    .banner-inner {
+      background: linear-gradient(90deg, #fff8e7 0%, #fff 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 13px 20px;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.88rem; color: #5a4a00;
+    }
+    .banner-inner span.icon { font-size: 1.2rem; }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 860px;
+      margin: 22px auto 40px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+    .card-header {
+      background: linear-gradient(90deg, var(--accent) 0%, #f0f4ff 100%);
+      border-bottom: 1.5px solid var(--border);
+      padding: 14px 20px;
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 0.97rem; color: var(--cambridge-blue);
+    }
+    .card-header .icon { font-size: 1.25rem; }
+    .card-header small {
+      font-size: 0.78rem; font-weight: 400; color: var(--muted);
+      margin-left: auto;
+    }
+    .card-body { padding: 22px 20px; }
+
+    /* ── FORM ── */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .form-row.single { grid-template-columns: 1fr; }
+    .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+    label .req { color: var(--error); margin-left: 2px; }
+
+    input[type=text], input[type=date], input[type=tel], select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--cambridge-light);
+      box-shadow: 0 0 0 3px rgba(0,86,179,0.1);
+    }
+    input::placeholder { color: #b0b8c4; }
+    .hint { font-size: 0.76rem; color: var(--muted); }
+    .error-msg { font-size: 0.76rem; color: var(--error); display: none; }
+    .field.has-error input, .field.has-error select { border-color: var(--error); }
+    .field.has-error .error-msg { display: block; }
+
+    /* phone */
+    .phone-wrap { display: flex; }
+    .phone-prefix {
+      background: var(--accent);
+      border: 1.5px solid var(--border);
+      border-right: none;
+      border-radius: 8px 0 0 8px;
+      padding: 9px 10px;
+      font-size: 0.9rem; color: var(--muted); white-space: nowrap;
+    }
+    .phone-wrap input { border-radius: 0 8px 8px 0; }
+
+    /* ── ID UPLOAD ── */
+    .doc-type-row {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 10px;
+      margin-bottom: 16px;
+    }
+    .doc-btn {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 8px;
+      background: #fff;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .doc-btn .icon { font-size: 1.5rem; }
+    .doc-btn .label { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+    .doc-btn .sub { font-size: 0.7rem; color: var(--muted); }
+    .doc-btn.active { border-color: var(--cambridge-blue); background: var(--accent); }
+    .doc-btn:hover { border-color: var(--cambridge-light); }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      color: var(--muted);
+      font-size: 0.88rem;
+      position: relative;
+    }
+    .upload-zone:hover { border-color: var(--cambridge-light); background: var(--accent); }
+    .upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .upload-zone .up-icon { font-size: 2rem; margin-bottom: 6px; display: block; }
+    .upload-zone .up-hint { font-size: 0.76rem; color: #b0b8c4; margin-top: 4px; }
+
+    #id-preview-wrap { display: none; margin-top: 12px; }
+    #id-preview {
+      max-width: 220px; max-height: 140px;
+      border-radius: 8px; border: 1.5px solid var(--border);
+      object-fit: cover;
+    }
+
+    /* ── PASSPORT PHOTO ── */
+    .photo-layout {
+      display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: start;
+    }
+    .photo-upload-box {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      width: 120px; height: 140px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      cursor: pointer; position: relative;
+      transition: border-color 0.2s, background 0.2s;
+      overflow: hidden;
+      background: #fafbfc;
+    }
+    .photo-upload-box:hover { border-color: var(--cambridge-light); background: var(--accent); }
+    .photo-upload-box input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .photo-upload-box .ph-icon { font-size: 2rem; color: var(--muted); }
+    .photo-upload-box .ph-text { font-size: 0.7rem; color: var(--muted); text-align: center; padding: 0 8px; margin-top: 4px; }
+    #passport-preview { width: 100%; height: 100%; object-fit: cover; display: none; position: absolute; inset: 0; }
+
+    /* ── SUBJECTS ── */
+    .level-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .level-tab {
+      padding: 7px 20px; border-radius: 20px;
+      border: 2px solid var(--border);
+      background: #fff; cursor: pointer;
+      font-size: 0.85rem; font-weight: 600; color: var(--muted);
+      transition: all 0.2s;
+    }
+    .level-tab.active { border-color: var(--cambridge-blue); background: var(--cambridge-blue); color: #fff; }
+    .level-tab:hover:not(.active) { border-color: var(--cambridge-light); color: var(--cambridge-light); }
+
+    .subjects-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 10px;
+    }
+    .subject-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: #fff;
+    }
+    .subject-card:hover { border-color: var(--cambridge-light); background: var(--accent); }
+    .subject-card.selected { border-color: var(--cambridge-blue); background: var(--accent); }
+    .subject-card .s-name { font-size: 0.86rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .subject-card .s-code { font-size: 0.74rem; color: var(--muted); }
+    .subject-card .papers { margin-top: 8px; display: none; flex-direction: column; gap: 4px; }
+    .subject-card.selected .papers { display: flex; }
+    .paper-check { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; cursor: pointer; }
+    .paper-check input[type=checkbox] { accent-color: var(--cambridge-blue); }
+
+    .no-subjects { font-size: 0.86rem; color: var(--error); margin-top: 8px; display: none; }
+
+    /* ── FEE SUMMARY ── */
+    .fee-box {
+      background: linear-gradient(135deg, var(--cambridge-blue) 0%, #005a9e 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px;
+    }
+    .fee-box .label { font-size: 0.9rem; opacity: 0.85; }
+    .fee-box .amount { font-size: 2rem; font-weight: 800; }
+    .fee-box .series { font-size: 0.78rem; opacity: 0.7; }
+
+    /* ── SUBMIT ── */
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(90deg, var(--cambridge-blue) 0%, var(--cambridge-light) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.02em;
+    }
+    .submit-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .submit-btn:active { transform: translateY(0); }
+
+    /* ── SUCCESS ── */
+    #success-screen {
+      display: none;
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1.5px solid #b7dfc8;
+      padding: 40px 24px;
+      text-align: center;
+    }
+    #success-screen .tick { font-size: 3.5rem; margin-bottom: 12px; display: block; }
+    #success-screen h2 { font-size: 1.4rem; color: var(--success); margin-bottom: 6px; }
+    #success-screen p { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+    .ref-badge {
+      display: inline-block;
+      background: var(--accent);
+      border: 1.5px solid var(--cambridge-blue);
+      color: var(--cambridge-blue);
+      font-weight: 800; font-size: 1.1rem;
+      padding: 8px 28px; border-radius: 8px;
+      letter-spacing: 0.06em;
+      margin-bottom: 20px;
+    }
+    .success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-wa {
+      background: #25d366; color: #fff;
+      border: none; border-radius: 8px;
+      padding: 10px 20px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-outline {
+      background: #fff; color: var(--cambridge-blue);
+      border: 2px solid var(--cambridge-blue);
+      border-radius: 8px; padding: 10px 20px;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    }
+
+    /* ── STATUS PAGE ── */
+    #status-page, #admin-page {
+      display: none;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .search-bar {
+      display: flex; gap: 10px; align-items: flex-end;
+    }
+    .search-bar .field { flex: 1; }
+    .btn-primary {
+      background: var(--cambridge-blue); color: #fff;
+      border: none; border-radius: 8px;
+      padding: 9px 22px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; height: 38px;
+    }
+
+    #status-result, #admin-result {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+    }
+    .status-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    .status-row:last-child { border-bottom: none; }
+    .status-row .key { color: var(--muted); }
+    .status-row .val { font-weight: 600; }
+    .status-badge { padding: 3px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+    .badge-pending { background: #fff3cd; color: #856404; }
+    .badge-approved { background: #d1e7dd; color: #0a3622; }
+
+    /* admin table */
+    .admin-table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th { background: var(--accent); color: var(--cambridge-blue); font-weight: 700; padding: 9px 12px; text-align: left; border-bottom: 2px solid var(--border); }
+    td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafbff; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .form-row.triple { grid-template-columns: 1fr 1fr; }
+      .doc-type-row { grid-template-columns: 1fr 1fr 1fr; }
+      .photo-layout { grid-template-columns: 1fr; }
+      .fee-box { flex-direction: column; align-items: flex-start; gap: 6px; }
+      nav a { padding: 9px 14px; font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-circle">C</div>
+    <h1>Cambridge Examination Centre</h1>
+    <p>Official Registration Portal</p>
+  </div>
+  <nav>
+    <a href="#" class="active" onclick="showPage('register',this)">📝 Register</a>
+    <a href="#" onclick="showPage('status',this)">🔍 Status</a>
+    <a href="#" onclick="showPage('admin',this)">🔐 Admin</a>
+  </nav>
+</header>
+
+<!-- ═══════════ REGISTER PAGE ═══════════ -->
+<div id="register-page">
+
+  <div class="banner">
+    <div class="banner-inner">
+      <span class="icon">📋</span>
+      <span><strong>Exam Registration</strong> — O Level / IGCSE &amp; A Level / GCE — Oct/Nov 2026 Series</span>
+    </div>
+  </div>
+
+  <main id="reg-form-wrap">
+
+    <!-- ID Document -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">🪪</span>
+        Identity Document
+        <small>Select document type and upload a clear photo</small>
+      </div>
+      <div class="card-body">
+        <div class="doc-type-row">
+          <div class="doc-btn active" onclick="selectDoc(this,'bform')">
+            <span class="icon">📋</span>
+            <span class="label">B-Form</span>
+            <span class="sub">Under 18</span>
+          </div>
+          <div class="doc-btn" onclick="selectDoc(this,'cnic')">
+            <span class="icon">🪪</span>
+            <span class="label">Student CNIC</span>
+            <span class="sub">Age 18+</span>
+          </div>
+          <div class="doc-btn" onclick="selectDoc(this,'parent')">
+            <span class="icon">👨‍👩‍👦</span>
+            <span class="label">Parent / Guardian</span>
+            <span class="sub">Parent CNIC</span>
+          </div>
+        </div>
+        <div class="upload-zone" id="id-upload-zone">
+          <input type="file" accept="image/*" id="id-file" onchange="previewID(event)" />
+          <span class="up-icon">📎</span>
+          Click or drag to upload identity document
+          <div class="up-hint">JPG, PNG, WEBP — image will be saved with registration</div>
+        </div>
+        <div id="id-preview-wrap">
+          <img id="id-preview" src="" alt="ID Preview" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Details -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">👤</span>
+        Student Details
+        <small>Fill in all required fields carefully — these cannot be changed after submission</small>
+      </div>
+      <div class="card-body">
+        <div class="photo-layout">
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:0.8rem;font-weight:600;">📷 Passport Photo</label>
+            <div class="photo-upload-box" title="Click to upload passport photo">
+              <input type="file" accept="image/*" id="passport-file" onchange="previewPassport(event)" />
+              <img id="passport-preview" src="" alt="Passport Photo" />
+              <span class="ph-icon">📷</span>
+              <span class="ph-text">Click to upload</span>
+            </div>
+          </div>
+          <div>
+            <div class="form-row single" style="margin-bottom:14px;">
+              <div class="field" id="f-name">
+                <label>Student Full Name <span class="req">*</span></label>
+                <input type="text" id="student-name" placeholder="Please enter student full name" />
+                <span class="error-msg">Please enter student full name</span>
+              </div>
+            </div>
+            <div class="form-row single" style="margin-bottom:14px;">
+              <div class="field" id="f-father">
+                <label>Father's Name <span class="req">*</span></label>
+                <input type="text" id="father-name" placeholder="Please enter father's name" />
+                <span class="error-msg">Please enter father's name</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field" id="f-dob">
+                <label>Date of Birth <span class="req">*</span></label>
+                <input type="date" id="dob" />
+                <span class="error-msg">Please select date of birth</span>
+              </div>
+              <div class="field" id="f-gender">
+                <label>Gender <span class="req">*</span></label>
+                <select id="gender">
+                  <option value="">Select Gender</option>
+                  <option>Male</option>
+                  <option>Female</option>
+                </select>
+                <span class="error-msg">Please select gender</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top:14px;">
+          <div class="field" id="f-cnic">
+            <label>CNIC / B-Form Number <span class="req">*</span></label>
+            <input type="text" id="cnic" placeholder="Please enter CNIC / B-Form number" maxlength="15" />
+            <span class="error-msg">Please enter CNIC / B-Form number</span>
+          </div>
+          <div class="field" id="f-phone">
+            <label>WhatsApp Number <span class="req">*</span></label>
+            <div class="phone-wrap">
+              <span class="phone-prefix">+92</span>
+              <input type="tel" id="phone" placeholder="Please enter 10-digit WhatsApp number" maxlength="10" />
+            </div>
+            <span class="error-msg">Please enter a valid 10-digit WhatsApp number</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exam Selection -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">📚</span>
+        Exam Selection
+        <small>Select subjects — click a card then tick the papers you need</small>
+      </div>
+      <div class="card-body">
+        <div class="level-tabs">
+          <div class="level-tab active" onclick="switchLevel('o',this)">O Level / IGCSE</div>
+          <div class="level-tab" onclick="switchLevel('a',this)">A Level / GCE</div>
+        </div>
+
+        <!-- O Level subjects -->
+        <div id="o-subjects" class="subjects-grid">
+          <!-- generated by JS -->
+        </div>
+        <!-- A Level subjects -->
+        <div id="a-subjects" class="subjects-grid" style="display:none;">
+          <!-- generated by JS -->
+        </div>
+
+        <div class="no-subjects" id="no-subjects-msg">Please select at least one subject</div>
+      </div>
+    </div>
+
+    <!-- Fee -->
+    <div class="fee-box">
+      <div>
+        <div class="label">Registration Fee</div>
+        <div class="amount">Rs. 3,500</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:0.85rem;opacity:0.85;">Fixed — all subjects included</div>
+        <div class="series">Oct / Nov 2026 Series</div>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="submitForm()">Submit Registration →</button>
+
+  </main>
+
+  <!-- Success -->
+  <main id="success-screen">
+    <span class="tick">✅</span>
+    <h2>Registration Submitted!</h2>
+    <p>Your registration has been received successfully.</p>
+    <div class="ref-badge" id="ref-number">REF-000000</div>
+    <div class="success-actions">
+      <a class="btn-wa" id="wa-link" href="#" target="_blank">📲 Send Confirmation via WhatsApp</a>
+      <button class="btn-outline" onclick="resetForm()">➕ Register Another Student</button>
+    </div>
+  </main>
+
+</div><!-- /register-page -->
+
+
+<!-- ═══════════ STATUS PAGE ═══════════ -->
+<div id="status-page" style="display:none;">
+  <main>
+    <div class="card">
+      <div class="card-header"><span class="icon">🔍</span>Check Registration Status</div>
+      <div class="card-body">
+        <div class="search-bar">
+          <div class="field">
+            <label>Reference Number or CNIC</label>
+            <input type="text" id="status-query" placeholder="e.g. REF-001234 or 3420112345678" />
+          </div>
+          <button class="btn-primary" onclick="lookupStatus()">Check</button>
+        </div>
+        <div id="status-result" style="display:none;margin-top:18px;"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+<!-- ═══════════ ADMIN PAGE ═══════════ -->
+<div id="admin-page" style="display:none;">
+  <main>
+    <div class="card">
+      <div class="card-header"><span class="icon">🔐</span>Admin — Registrations</div>
+      <div class="card-body">
+        <div id="admin-result">
+          <p style="color:var(--muted);font-size:0.88rem;">No registrations found in this session. Registrations submitted during this session will appear here.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const oLevelSubjects = [
+  { name:"Mathematics",        code:"4024", papers:["Paper 1","Paper 2"] },
+  { name:"English Language",   code:"1123", papers:["Paper 1","Paper 2"] },
+  { name:"Physics",            code:"5054", papers:["Paper 1","Paper 2","Paper 3"] },
+  { name:"Chemistry",          code:"5070", papers:["Paper 1","Paper 2","Paper 3"] },
+  { name:"Biology",            code:"5090", papers:["Paper 1","Paper 2","Paper 3"] },
+  { name:"Computer Science",   code:"2210", papers:["Paper 1","Paper 2"] },
+  { name:"Pakistan Studies",   code:"2059", papers:["Paper 1","Paper 2"] },
+  { name:"Islamiyat",          code:"2058", papers:["Paper 1","Paper 2"] },
+  { name:"Urdu",               code:"3247", papers:["Paper 1","Paper 2"] },
+  { name:"Economics",          code:"2281", papers:["Paper 1","Paper 2"] },
+  { name:"Accounting",         code:"7707", papers:["Paper 1","Paper 2"] },
+  { name:"Business Studies",   code:"7115", papers:["Paper 1","Paper 2"] },
+];
+
+const aLevelSubjects = [
+  { name:"Mathematics",        code:"9709", papers:["Paper 1","Paper 3","Paper 4","Paper 5","Paper 6"] },
+  { name:"Physics",            code:"9702", papers:["Paper 1","Paper 2","Paper 3","Paper 4","Paper 5"] },
+  { name:"Chemistry",          code:"9701", papers:["Paper 1","Paper 2","Paper 3","Paper 4","Paper 5"] },
+  { name:"Biology",            code:"9700", papers:["Paper 1","Paper 2","Paper 3","Paper 4","Paper 5"] },
+  { name:"Computer Science",   code:"9618", papers:["Paper 1","Paper 2","Paper 3","Paper 4"] },
+  { name:"Economics",          code:"9708", papers:["Paper 1","Paper 2","Paper 3","Paper 4"] },
+  { name:"Accounting",         code:"9706", papers:["Paper 1","Paper 2","Paper 3","Paper 4"] },
+  { name:"Business",           code:"9609", papers:["Paper 1","Paper 2","Paper 3"] },
+];
+
+let currentDocType = 'bform';
+let currentLevel = 'o';
+let registrations = [];
+
+// ── RENDER SUBJECTS ───────────────────────────────────────────
+function renderSubjects(list, containerId) {
+  const cont = document.getElementById(containerId);
+  cont.innerHTML = '';
+  list.forEach((s, i) => {
+    const id = containerId + '-' + i;
+    const papersHtml = s.papers.map((p,pi) =>
+      `<label class="paper-check">
+        <input type="checkbox" data-subject="${id}" value="${p}" />
+        ${p}
+      </label>`
+    ).join('');
+    cont.innerHTML += `
+      <div class="subject-card" id="${id}" onclick="toggleSubject('${id}', event)">
+        <div class="s-name">${s.name}</div>
+        <div class="s-code">${s.code}</div>
+        <div class="papers" id="${id}-papers">${papersHtml}</div>
+      </div>`;
+  });
+}
+
+renderSubjects(oLevelSubjects, 'o-subjects');
+renderSubjects(aLevelSubjects, 'a-subjects');
+
+function toggleSubject(id, e) {
+  if (e.target.type === 'checkbox') return;
+  const card = document.getElementById(id);
+  card.classList.toggle('selected');
+}
+
+function switchLevel(level, tab) {
+  currentLevel = level;
+  document.querySelectorAll('.level-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('o-subjects').style.display = level === 'o' ? 'grid' : 'none';
+  document.getElementById('a-subjects').style.display = level === 'a' ? 'grid' : 'none';
+}
+
+function getSelectedSubjects() {
+  const selected = [];
+  document.querySelectorAll('.subject-card.selected').forEach(card => {
+    const name = card.querySelector('.s-name').textContent;
+    const code = card.querySelector('.s-code').textContent;
+    const papers = Array.from(card.querySelectorAll('input[type=checkbox]:checked')).map(c => c.value);
+    selected.push({ name, code, papers });
+  });
+  return selected;
+}
+
+// ── DOC TYPE ─────────────────────────────────────────────────
+function selectDoc(btn, type) {
+  document.querySelectorAll('.doc-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentDocType = type;
+}
+
+// ── PREVIEWS ──────────────────────────────────────────────────
+function previewID(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const wrap = document.getElementById('id-preview-wrap');
+    const img = document.getElementById('id-preview');
+    img.src = ev.target.result;
+    wrap.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function previewPassport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = document.getElementById('passport-preview');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    img.closest('.photo-upload-box').querySelector('.ph-icon').style.display = 'none';
+    img.closest('.photo-upload-box').querySelector('.ph-text').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── VALIDATION ────────────────────────────────────────────────
+function validateField(fieldId, inputId, test) {
+  const field = document.getElementById(fieldId);
+  const val = document.getElementById(inputId).value.trim();
+  const ok = test(val);
+  field.classList.toggle('has-error', !ok);
+  return ok;
+}
+
+function submitForm() {
+  let ok = true;
+  ok = validateField('f-name',   'student-name', v => v.length > 1) && ok;
+  ok = validateField('f-father', 'father-name',  v => v.length > 1) && ok;
+  ok = validateField('f-dob',    'dob',           v => v.length > 0) && ok;
+  ok = validateField('f-gender', 'gender',        v => v.length > 0) && ok;
+  ok = validateField('f-cnic',   'cnic',          v => v.length >= 13) && ok;
+  ok = validateField('f-phone',  'phone',         v => /^\d{10}$/.test(v)) && ok;
+
+  const subjects = getSelectedSubjects();
+  const noSubMsg = document.getElementById('no-subjects-msg');
+  if (subjects.length === 0) { noSubMsg.style.display = 'block'; ok = false; }
+  else noSubMsg.style.display = 'none';
+
+  if (!ok) return;
+
+  const ref = 'REF-' + String(Date.now()).slice(-6);
+  const phone = document.getElementById('phone').value.trim();
+  const name  = document.getElementById('student-name').value.trim();
+
+  // Store
+  registrations.push({
+    ref,
+    name,
+    father: document.getElementById('father-name').value.trim(),
+    dob: document.getElementById('dob').value,
+    gender: document.getElementById('gender').value,
+    cnic: document.getElementById('cnic').value.trim(),
+    phone,
+    subjects,
+    date: new Date().toLocaleDateString('en-PK'),
+    status: 'Pending'
+  });
+  updateAdminTable();
+
+  // Show success
+  document.getElementById('ref-number').textContent = ref;
+  const msg = encodeURIComponent(`Cambridge Registration Confirmed!\n\nRef: ${ref}\nName: ${name}\nFee: Rs. 3,500\n\nOct/Nov 2026 Series`);
+  document.getElementById('wa-link').href = `https://wa.me/92${phone}?text=${msg}`;
+  document.getElementById('reg-form-wrap').style.display = 'none';
+  document.getElementById('success-screen').style.display = 'block';
+}
+
+function resetForm() {
+  document.getElementById('reg-form-wrap').style.display = 'flex';
+  document.getElementById('success-screen').style.display = 'none';
+  document.getElementById('reg-form-wrap').querySelectorAll('input[type=text],input[type=date],input[type=tel],select').forEach(i => i.value = '');
+  document.querySelectorAll('.subject-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.has-error').forEach(f => f.classList.remove('has-error'));
+  document.getElementById('id-preview-wrap').style.display = 'none';
+  document.getElementById('passport-preview').style.display = 'none';
+}
+
+// ── STATUS LOOKUP ─────────────────────────────────────────────
+function lookupStatus() {
+  const q = document.getElementById('status-query').value.trim().toUpperCase();
+  const box = document.getElementById('status-result');
+  if (!q) { box.style.display = 'none'; return; }
+  const reg = registrations.find(r => r.ref.toUpperCase() === q || r.cnic === q);
+  if (!reg) {
+    box.style.display = 'block';
+    box.innerHTML = `<p style="color:var(--error);font-size:0.9rem;">No registration found for <strong>${q}</strong>. Please check the reference or CNIC.</p>`;
+    return;
+  }
+  const subjectList = reg.subjects.map(s => `${s.name} (${s.code})`).join(', ');
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="status-row"><span class="key">Reference</span><span class="val">${reg.ref}</span></div>
+    <div class="status-row"><span class="key">Student Name</span><span class="val">${reg.name}</span></div>
+    <div class="status-row"><span class="key">Father's Name</span><span class="val">${reg.father}</span></div>
+    <div class="status-row"><span class="key">Date of Birth</span><span class="val">${reg.dob}</span></div>
+    <div class="status-row"><span class="key">Subjects</span><span class="val">${subjectList || '—'}</span></div>
+    <div class="status-row"><span class="key">Submitted</span><span class="val">${reg.date}</span></div>
+    <div class="status-row"><span class="key">Status</span><span class="val"><span class="status-badge badge-pending">${reg.status}</span></span></div>
+  `;
+}
+
+// ── ADMIN TABLE ───────────────────────────────────────────────
+function updateAdminTable() {
+  const box = document.getElementById('admin-result');
+  if (registrations.length === 0) {
+    box.innerHTML = '<p style="color:var(--muted);font-size:0.88rem;">No registrations found in this session.</p>';
+    return;
+  }
+  const rows = registrations.map(r =>
+    `<tr>
+      <td>${r.ref}</td>
+      <td>${r.name}</td>
+      <td>${r.father}</td>
+      <td>${r.cnic}</td>
+      <td>+92${r.phone}</td>
+      <td>${r.subjects.length} subject(s)</td>
+      <td>${r.date}</td>
+      <td><span class="status-badge badge-pending">${r.status}</span></td>
+    </tr>`
+  ).join('');
+  box.innerHTML = `
+    <div class="admin-table-wrap">
+    <table>
+      <thead><tr><th>Ref</th><th>Name</th><th>Father</th><th>CNIC</th><th>WhatsApp</th><th>Subjects</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    </div>`;
+}
+
+// ── PAGE NAV ──────────────────────────────────────────────────
+function showPage(page, link) {
+  document.getElementById('register-page').style.display = page === 'register' ? 'block' : 'none';
+  document.getElementById('status-page').style.display   = page === 'status'   ? 'flex'  : 'none';
+  document.getElementById('admin-page').style.display    = page === 'admin'    ? 'flex'  : 'none';
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  link.classList.add('active');
+  if (page === 'admin') updateAdminTable();
+}
+
+// make form-wrap flex-column
+document.getElementById('reg-form-wrap').style.display = 'flex';
+document.getElementById('reg-form-wrap').style.flexDirection = 'column';
+document.getElementById('reg-form-wrap').style.gap = '22px';
+</script>
+</body>
+</html>
